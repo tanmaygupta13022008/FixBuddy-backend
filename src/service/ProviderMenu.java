@@ -14,8 +14,10 @@ public class ProviderMenu {
             System.out.println("1. View Booking Requests");
             System.out.println("2. Accept Booking");
             System.out.println("3. Reject Booking");
-            System.out.println("4. View My Bookings");
-            System.out.println("5. Logout");
+            System.out.println("4. Complete Booking");
+            System.out.println("5. View My Bookings");
+            System.out.println("6. View My Reviews");
+            System.out.println("7. Logout");
             System.out.print("Enter your choice: ");
 
             try {
@@ -38,8 +40,7 @@ public class ProviderMenu {
                         int bookingId = Integer.parseInt(sc.nextLine());
 
                         BookingOperations.updateBookingStatus(
-                            bookingId, provider.getId(), "Accepted"
-                        );
+                                bookingId, provider.getId(), "Accepted");
 
                     } catch (NumberFormatException e) {
                         System.out.println("Invalid booking ID.");
@@ -54,8 +55,7 @@ public class ProviderMenu {
                         int bookingId = Integer.parseInt(sc.nextLine());
 
                         BookingOperations.updateBookingStatus(
-                            bookingId, provider.getId(), "Rejected"
-                        );
+                                bookingId, provider.getId(), "Rejected");
 
                     } catch (NumberFormatException e) {
                         System.out.println("Invalid booking ID.");
@@ -64,10 +64,28 @@ public class ProviderMenu {
                     break;
 
                 case 4:
-                    BookingOperations.showProviderBookings(provider.getId());
+                    System.out.print("Enter Booking ID to complete: ");
+
+                    try {
+                        int bookingId = Integer.parseInt(sc.nextLine());
+
+                        BookingOperations.completeBooking(bookingId, provider.getId());
+
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid booking ID.");
+                    }
+
                     break;
 
                 case 5:
+                    BookingOperations.showProviderBookings(provider.getId());
+                    break;
+
+                case 6:
+                    ReviewOperations.showProviderReviews(provider.getId());
+                    break;
+
+                case 7:
                     System.out.println("Logged out successfully!");
                     break;
 
@@ -75,6 +93,6 @@ public class ProviderMenu {
                     System.out.println("Invalid choice!");
             }
 
-        } while (choice != 5);
+        } while (choice != 7);
     }
 }

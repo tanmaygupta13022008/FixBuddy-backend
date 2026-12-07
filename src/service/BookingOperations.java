@@ -1,4 +1,5 @@
 package service;
+
 import database.DBConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -10,11 +11,11 @@ public class BookingOperations {
 
     public static void addBooking(
             int customerId, int providerId,
-            int serviceId, String date, String address) {
+            int serviceId, String date, String address, String issueDescription) {
 
         String sql = "INSERT INTO bookings "
-                   + "(customer_id, provider_id, service_id, booking_date, address) "
-                   + "VALUES (?, ?, ?, ?, ?)";
+                + "(customer_id, provider_id, service_id, booking_date, address, issue_description) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
 
         try {
             Date bookingDate = Date.valueOf(date);
@@ -32,6 +33,7 @@ public class BookingOperations {
                     ps.setInt(3, serviceId);
                     ps.setDate(4, bookingDate);
                     ps.setString(5, address);
+                    ps.setString(6, issueDescription);
 
                     ps.executeUpdate();
 
@@ -76,6 +78,7 @@ public class BookingOperations {
                         System.out.println("Service ID: " + rs.getInt("service_id"));
                         System.out.println("Date: " + rs.getDate("booking_date"));
                         System.out.println("Address: " + rs.getString("address"));
+                        System.out.println("Issue: " + rs.getString("issue_description"));
                         System.out.println("Status: " + rs.getString("status"));
                     }
 
@@ -93,8 +96,8 @@ public class BookingOperations {
     public static void cancelBooking(int bookingId, int customerId) {
 
         String sql = "UPDATE bookings SET status = 'Cancelled' "
-                   + "WHERE id = ? AND customer_id = ? "
-                   + "AND status IN ('Pending', 'Accepted')";
+                + "WHERE id = ? AND customer_id = ? "
+                + "AND status IN ('Pending', 'Accepted')";
 
         try (Connection con = DBConnection.getConnection()) {
 
@@ -116,7 +119,7 @@ public class BookingOperations {
                 }
             }
 
-        } catch (SQLException e) { 
+        } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
     }
@@ -151,6 +154,7 @@ public class BookingOperations {
                         System.out.println("Service ID: " + rs.getInt("service_id"));
                         System.out.println("Date: " + rs.getDate("booking_date"));
                         System.out.println("Address: " + rs.getString("address"));
+                        System.out.println("Issue: " + rs.getString("issue_description"));
                         System.out.println("Status: " + rs.getString("status"));
                     }
 
@@ -169,7 +173,7 @@ public class BookingOperations {
             int bookingId, int providerId, String status) {
 
         String sql = "UPDATE bookings SET status = ? "
-                   + "WHERE id = ? AND provider_id = ? AND status = 'Pending'";
+                + "WHERE id = ? AND provider_id = ? AND status = 'Pending'";
 
         try (Connection con = DBConnection.getConnection()) {
 
@@ -189,6 +193,36 @@ public class BookingOperations {
                     System.out.println("Booking " + status.toLowerCase() + " successfully!");
                 } else {
                     System.out.println("Booking not found or already processed.");
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public static void completeBooking(int bookingId, int providerId) {
+
+        String sql = "UPDATE bookings SET status = 'Completed' "
+                   + "WHERE id = ? AND provider_id = ? AND status = 'Accepted'";
+
+        try (Connection con = DBConnection.getConnection()) {
+
+            if (con == null) {
+                return;
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                ps.setInt(1, bookingId);
+                ps.setInt(2, providerId);
+
+                int result = ps.executeUpdate();
+
+                if (result > 0) {
+                    System.out.println("Booking marked as completed!");
+                } else {
+                    System.out.println("Booking not found or not accepted yet.");
                 }
             }
 

@@ -8,9 +8,13 @@ public class Provider {
     private String phone;
     private int serviceId;
     private String location;
+    private int experienceYears;
+    private boolean isVerified;
+    private boolean available;
 
     public Provider(int id, String name, String email,
-                    String phone, int serviceId, String location) {
+                    String phone, int serviceId, String location,
+                    int experienceYears, boolean isVerified, boolean available) {
 
         this.id = id;
         this.name = name;
@@ -18,6 +22,9 @@ public class Provider {
         this.phone = phone;
         this.serviceId = serviceId;
         this.location = location;
+        this.experienceYears = experienceYears;
+        this.isVerified = isVerified;
+        this.available = available;
     }
 
     public int getId() {
@@ -42,5 +49,21 @@ public class Provider {
 
     public String getLocation() {
         return location;
+    }
+
+    public int getExperienceYears() {
+        return experienceYears;
+    }
+
+    public boolean isVerified() {
+        return isVerified;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
     }
 }

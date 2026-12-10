@@ -68,10 +68,21 @@ public class ServiceOperations {
     }
 
     public static void findProviders(int serviceId, String location) {
+        findProviders(serviceId, location, false);
+    }
+
+    public static void findProviders(
+            int serviceId, String location, boolean verifiedOnly) {
 
         String sql = "SELECT * FROM providers "
                    + "WHERE service_id = ? AND location = ? "
-                   + "AND available = TRUE";
+                   + "AND available = TRUE ";
+
+        if (verifiedOnly) {
+            sql += "AND is_verified = TRUE ";
+        }
+
+        sql += "ORDER BY is_verified DESC, experience_years DESC";
 
         try (Connection con = DBConnection.getConnection()) {
 
@@ -94,11 +105,16 @@ public class ServiceOperations {
 
                         found = true;
 
+                        String verifiedText = rs.getBoolean("is_verified")
+                            ? "Yes" : "No";
+
                         System.out.println("----------------------");
                         System.out.println("Provider ID: " + rs.getInt("id"));
                         System.out.println("Name: " + rs.getString("name"));
                         System.out.println("Phone: " + rs.getString("phone"));
                         System.out.println("Location: " + rs.getString("location"));
+                        System.out.println("Experience: " + rs.getInt("experience_years") + " years");
+                        System.out.println("Verified: " + verifiedText);
                     }
 
                     if (!found) {
@@ -114,10 +130,19 @@ public class ServiceOperations {
 
     public static boolean providerMatches(
         int providerId, int serviceId, String location) {
+        return providerMatches(providerId, serviceId, location, false);
+    }
+
+    public static boolean providerMatches(
+        int providerId, int serviceId, String location, boolean verifiedOnly) {
 
     String sql = "SELECT * FROM providers "
                + "WHERE id = ? AND service_id = ? "
                + "AND location = ? AND available = TRUE";
+
+    if (verifiedOnly) {
+        sql += " AND is_verified = TRUE";
+    }
 
     try (Connection con = DBConnection.getConnection()) {
 

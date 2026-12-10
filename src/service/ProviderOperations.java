@@ -12,11 +12,13 @@ public class ProviderOperations {
 
     public static boolean registerProvider(
             String name, String email, String password,
-            String phone, int serviceId, String location) {
+            String phone, int serviceId, String location,
+            int experienceYears) {
 
         String sql = "INSERT INTO providers "
-                   + "(name, email, password, phone, service_id, location) "
-                   + "VALUES (?, ?, ?, ?, ?, ?)";
+                   + "(name, email, password, phone, service_id, location, "
+                   + "experience_years, is_verified, available) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, FALSE, TRUE)";
 
         try (Connection con = DBConnection.getConnection()) {
 
@@ -32,6 +34,7 @@ public class ProviderOperations {
                 ps.setString(4, phone);
                 ps.setInt(5, serviceId);
                 ps.setString(6, location);
+                ps.setInt(7, experienceYears);
 
                 ps.executeUpdate();
                 return true;
@@ -68,7 +71,10 @@ public class ProviderOperations {
                             rs.getString("email"),
                             rs.getString("phone"),
                             rs.getInt("service_id"),
-                            rs.getString("location")
+                            rs.getString("location"),
+                            rs.getInt("experience_years"),
+                            rs.getBoolean("is_verified"),
+                            rs.getBoolean("available")
                         );
                     }
                 }
@@ -79,5 +85,38 @@ public class ProviderOperations {
         }
 
         return null;
+    }
+
+    public static boolean toggleAvailability(int providerId, boolean newStatus) {
+
+        String sql = "UPDATE providers SET available = ? WHERE id = ?";
+
+        try (Connection con = DBConnection.getConnection()) {
+
+            if (con == null) {
+                return false;
+            }
+
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+
+                ps.setBoolean(1, newStatus);
+                ps.setInt(2, providerId);
+
+                int result = ps.executeUpdate();
+
+                if (result > 0) {
+                    System.out.println(
+                        "Availability updated to: " +
+                        (newStatus ? "Available" : "Not Available")
+                    );
+                    return true;
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println("Failed to update availability: " + e.getMessage());
+        }
+
+        return false;
     }
 }

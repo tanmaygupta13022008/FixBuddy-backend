@@ -15,10 +15,11 @@ public class CustomerMenu {
             System.out.println("2. Find Providers by Locality");
             System.out.println("3. Book a Service");
             System.out.println("4. View My Bookings");
-            System.out.println("5. Cancel Booking");
-            System.out.println("6. Add Review");
-            System.out.println("7. View Provider Reviews");
-            System.out.println("8. Logout");
+            System.out.println("5. Filter My Bookings");
+            System.out.println("6. Cancel Booking");
+            System.out.println("7. Add Review");
+            System.out.println("8. View Provider Reviews");
+            System.out.println("9. Logout");
 
             System.out.print("Enter your choice: ");
 
@@ -48,6 +49,10 @@ public class CustomerMenu {
                     break;
 
                 case 5:
+                    filterBookings(sc, customer.getId());
+                    break;
+
+                case 6:
                     System.out.print("Enter Booking ID: ");
 
                     try {
@@ -62,15 +67,15 @@ public class CustomerMenu {
 
                     break;
 
-                case 6:
+                case 7:
                     addReview(sc, customer.getId());
                     break;
 
-                case 7:
+                case 8:
                     viewProviderReviews(sc);
                     break;
 
-                case 8:
+                case 9:
                     System.out.println("Logged out successfully!");
                     break;
 
@@ -78,7 +83,7 @@ public class CustomerMenu {
                     System.out.println("Invalid choice!");
             }
 
-        } while (choice != 8);
+        } while (choice != 9);
     }
 
     public static void findProviders(Scanner sc) {
@@ -97,7 +102,10 @@ public class CustomerMenu {
             System.out.print("Enter your locality: ");
             String location = sc.nextLine();
 
-            ServiceOperations.findProviders(serviceId, location);
+            System.out.print("Show only verified providers? (yes/no): ");
+            boolean verifiedOnly = sc.nextLine().trim().equalsIgnoreCase("yes");
+
+            ServiceOperations.findProviders(serviceId, location, verifiedOnly);
 
         } catch (NumberFormatException e) {
             System.out.println("Invalid service ID.");
@@ -120,12 +128,15 @@ public class CustomerMenu {
             System.out.print("Enter your locality: ");
             String location = sc.nextLine();
 
-            ServiceOperations.findProviders(serviceId, location);
+            System.out.print("Show only verified providers? (yes/no): ");
+            boolean verifiedOnly = sc.nextLine().trim().equalsIgnoreCase("yes");
+
+            ServiceOperations.findProviders(serviceId, location, verifiedOnly);
 
             System.out.print("\nEnter Provider ID: ");
             int providerId = Integer.parseInt(sc.nextLine());
             if (!ServiceOperations.providerMatches(
-                    providerId, serviceId, location)) {
+                    providerId, serviceId, location, verifiedOnly)) {
 
                 System.out.println("Invalid provider for this service or locality.");
                 return;
@@ -177,6 +188,33 @@ public class CustomerMenu {
 
         } catch (NumberFormatException e) {
             System.out.println("Invalid provider ID.");
+        }
+    }
+
+    public static void filterBookings(Scanner sc, int customerId) {
+
+        System.out.println("\n===== FILTER MY BOOKINGS =====");
+        System.out.println("1. Filter by Status (Pending / Accepted / Rejected / Completed / Cancelled)");
+        System.out.println("2. Filter by Date (YYYY-MM-DD)");
+        System.out.print("Enter choice: ");
+
+        try {
+            int choice = Integer.parseInt(sc.nextLine());
+
+            if (choice == 1) {
+                System.out.print("Enter Status: ");
+                String status = sc.nextLine().trim();
+                BookingOperations.showCustomerBookingsByStatus(customerId, status);
+            } else if (choice == 2) {
+                System.out.print("Enter Date (YYYY-MM-DD): ");
+                String date = sc.nextLine().trim();
+                BookingOperations.showCustomerBookingsByDate(customerId, date);
+            } else {
+                System.out.println("Invalid choice!");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Enter a valid number.");
         }
     }
 }

@@ -171,8 +171,16 @@ public class Main {
             System.out.print("Enter Your Locality: ");
             String location = sc.nextLine();
 
+            System.out.print("Enter Experience (in years): ");
+            int experienceYears = Integer.parseInt(sc.nextLine());
+
+            if (experienceYears < 0) {
+                System.out.println("Experience cannot be negative.");
+                return;
+            }
+
             boolean result = ProviderOperations.registerProvider(
-                name, email, password, phone, serviceId, location
+                name, email, password, phone, serviceId, location, experienceYears
             );
 
             if (result) {
@@ -180,7 +188,7 @@ public class Main {
             }
 
         } catch (NumberFormatException e) {
-            System.out.println("Invalid service ID.");
+            System.out.println("Please enter valid numbers.");
         }
     }
 

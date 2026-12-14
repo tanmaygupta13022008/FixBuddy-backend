@@ -49,47 +49,22 @@ public class BookingOperations {
     }
 
     public static void showCustomerBookings(int customerId) {
-
         String sql = "SELECT * FROM bookings WHERE customer_id = ?";
+        printBookings(sql, customerId, null, null, true);
+    }
 
-        try (Connection con = DBConnection.getConnection()) {
+    public static void showCustomerBookingsByStatus(int customerId, String status) {
+        String sql = "SELECT * FROM bookings WHERE customer_id = ? AND status = ?";
+        printBookings(sql, customerId, status, null, true);
+    }
 
-            if (con == null) {
-                return;
-            }
-
-            try (PreparedStatement ps = con.prepareStatement(sql)) {
-
-                ps.setInt(1, customerId);
-
-                try (ResultSet rs = ps.executeQuery()) {
-
-                    boolean found = false;
-
-                    System.out.println("\n===== MY BOOKINGS =====");
-
-                    while (rs.next()) {
-
-                        found = true;
-
-                        System.out.println("----------------------");
-                        System.out.println("Booking ID: " + rs.getInt("id"));
-                        System.out.println("Provider ID: " + rs.getInt("provider_id"));
-                        System.out.println("Service ID: " + rs.getInt("service_id"));
-                        System.out.println("Date: " + rs.getDate("booking_date"));
-                        System.out.println("Address: " + rs.getString("address"));
-                        System.out.println("Issue: " + rs.getString("issue_description"));
-                        System.out.println("Status: " + rs.getString("status"));
-                    }
-
-                    if (!found) {
-                        System.out.println("No bookings found.");
-                    }
-                }
-            }
-
-        } catch (SQLException e) {
-            System.out.println(e.getMessage());
+    public static void showCustomerBookingsByDate(int customerId, String date) {
+        try {
+            Date bookingDate = Date.valueOf(date);
+            String sql = "SELECT * FROM bookings WHERE customer_id = ? AND booking_date = ?";
+            printBookings(sql, customerId, null, bookingDate, true);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid date. Use YYYY-MM-DD.");
         }
     }
 
@@ -125,8 +100,27 @@ public class BookingOperations {
     }
 
     public static void showProviderBookings(int providerId) {
-
         String sql = "SELECT * FROM bookings WHERE provider_id = ?";
+        printBookings(sql, providerId, null, null, false);
+    }
+
+    public static void showProviderBookingsByStatus(int providerId, String status) {
+        String sql = "SELECT * FROM bookings WHERE provider_id = ? AND status = ?";
+        printBookings(sql, providerId, status, null, false);
+    }
+
+    public static void showProviderBookingsByDate(int providerId, String date) {
+        try {
+            Date bookingDate = Date.valueOf(date);
+            String sql = "SELECT * FROM bookings WHERE provider_id = ? AND booking_date = ?";
+            printBookings(sql, providerId, null, bookingDate, false);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid date. Use YYYY-MM-DD.");
+        }
+    }
+
+    private static void printBookings(
+            String sql, int userId, String status, Date bookingDate, boolean isCustomer) {
 
         try (Connection con = DBConnection.getConnection()) {
 
@@ -136,13 +130,21 @@ public class BookingOperations {
 
             try (PreparedStatement ps = con.prepareStatement(sql)) {
 
-                ps.setInt(1, providerId);
+                ps.setInt(1, userId);
+
+                if (status != null) {
+                    ps.setString(2, status);
+                } else if (bookingDate != null) {
+                    ps.setDate(2, bookingDate);
+                }
 
                 try (ResultSet rs = ps.executeQuery()) {
 
                     boolean found = false;
 
-                    System.out.println("\n===== BOOKING REQUESTS =====");
+                    System.out.println(isCustomer
+                            ? "\n===== MY BOOKINGS ====="
+                            : "\n===== BOOKING REQUESTS =====");
 
                     while (rs.next()) {
 
@@ -150,7 +152,11 @@ public class BookingOperations {
 
                         System.out.println("----------------------");
                         System.out.println("Booking ID: " + rs.getInt("id"));
-                        System.out.println("Customer ID: " + rs.getInt("customer_id"));
+                        if (isCustomer) {
+                            System.out.println("Provider ID: " + rs.getInt("provider_id"));
+                        } else {
+                            System.out.println("Customer ID: " + rs.getInt("customer_id"));
+                        }
                         System.out.println("Service ID: " + rs.getInt("service_id"));
                         System.out.println("Date: " + rs.getDate("booking_date"));
                         System.out.println("Address: " + rs.getString("address"));
@@ -159,7 +165,9 @@ public class BookingOperations {
                     }
 
                     if (!found) {
-                        System.out.println("No booking requests found.");
+                        System.out.println(isCustomer
+                                ? "No bookings found."
+                                : "No booking requests found.");
                     }
                 }
             }
